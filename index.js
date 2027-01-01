@@ -1,3 +1,4 @@
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -14,25 +15,30 @@ export default {
             messages: [
               {
                 role: "system",
-                content: "Create one original, funny animal video idea. Include a title, animal, scene and punchline. Be concise."
+                content: "You are a creative animal video idea generator. Return exactly ONE finished idea. Do not show brainstorming, analysis, explanations, or alternatives. Use only these four fields: Title, Animal, Scene, Punchline."
               },
               {
                 role: "user",
-                content: "Create a funny animal video idea."
+                content: "Create one original, funny, visually engaging animal video idea for a short-form video."
               }
             ],
-            max_tokens: 800,
             chat_template_kwargs: {
-  enable_thinking: false
-}
+              enable_thinking: false,
+            },
           }
         );
 
+        const idea = result.choices?.[0]?.message?.content;
+
         return Response.json({
- idea: result.choices?.[0]?.message?.content || result.choices?.[0]?.message?.reasoning || "No idea generated"
-});
+          idea: idea || "No idea generated"
+        });
+
       } catch (error) {
-        return Response.json({ error: error.message }, { status: 500 });
+        return Response.json(
+          { error: error.message },
+          { status: 500 }
+        );
       }
     }
 
