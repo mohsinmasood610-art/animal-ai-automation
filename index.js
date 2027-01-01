@@ -26,7 +26,7 @@ export default {
         );
 
         return Response.json({
-  idea: result.choices?.[0]?.message?.content || "No idea generated"
+ idea: result.choices?.[0]?.message?.content || result.choices?.[0]?.message?.reasoning || "No idea generated"
 });
       } catch (error) {
         return Response.json({ error: error.message }, { status: 500 });
