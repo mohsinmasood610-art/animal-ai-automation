@@ -21,7 +21,7 @@ export default {
                 content: "Create a funny animal video idea."
               }
             ],
-            max_tokens: 800
+            max_tokens: 800,
             chat_template_kwargs: {
   enable_thinking: false
 }
