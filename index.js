@@ -1,3 +1,4 @@
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -14,11 +15,11 @@ export default {
             messages: [
               {
                 role: "system",
-                content: "You are a creative animal video idea generator. Return exactly ONE finished idea. Do not show brainstorming, analysis, explanations, or alternatives. Use only these four fields: Title, Animal, Scene, Punchline."
+                content: "Create exactly ONE original, funny animal video idea. Return exactly four lines, with no extra text or explanations. Format: Title: ... Animal: ... Scene: ... Punchline: ... Keep each field on one line."
               },
               {
                 role: "user",
-                content: "Create one original, funny, visually engaging animal video idea for a short-form video."
+                content: "Create one funny, visually engaging animal video idea for a short-form video."
               }
             ],
             chat_template_kwargs: {
@@ -27,10 +28,53 @@ export default {
           }
         );
 
-        const idea = result.choices?.[0]?.message?.content;
+        const ideaText = result.choices?.[0]?.message?.content;
+
+        if (!ideaText) {
+          return Response.json(
+            { error: "AI did not return an idea." },
+            { status: 502 }
+          );
+        }
+
+        function extractField(name) {
+          const pattern = new RegExp(
+            "^\\s*(?:[-*]\\s*)?(?:\\*\\*)?" +
+            name +
+            "(?:\\*\\*)?:\\s*(.+?)\\s*$",
+            "im"
+          );
+
+          return ideaText.match(pattern)?.[1]?.trim();
+        }
+
+        const idea = {
+          title: extractField("Title"),
+          animal: extractField("Animal"),
+          scene: extractField("Scene"),
+          punchline: extractField("Punchline")
+        };
+
+        if (Object.values(idea).some(value => !value)) {
+          return Response.json(
+            { error: "AI response was missing one or more fields." },
+            { status: 502 }
+          );
+        }
+
+        await env.DB.prepare(
+          `INSERT INTO ideas (title, animal, scene, punchline)
+           VALUES (?, ?, ?, ?)`
+        ).bind(
+          idea.title,
+          idea.animal,
+          idea.scene,
+          idea.punchline
+        ).run();
 
         return Response.json({
-          idea: idea || "No idea generated"
+          status: "saved",
+          idea
         });
 
       } catch (error) {
