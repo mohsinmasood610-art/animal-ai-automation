@@ -9,7 +9,7 @@ export default {
     if (url.pathname === "/idea") {
       try {
         const result = await env.AI.run(
-          "@cf/zai-org/glm-4.7-flash",
+          "@cf/google/gemma-4-26b-a4b-it",
           {
             messages: [
               {
@@ -21,7 +21,7 @@ export default {
                 content: "Create a funny animal video idea."
               }
             ],
-            max_tokens: 300
+            max_tokens: 800
           }
         );
 
